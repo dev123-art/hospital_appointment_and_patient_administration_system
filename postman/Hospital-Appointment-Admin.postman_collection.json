@@ -1,0 +1,220 @@
+{
+  "info": {
+    "name": "Hospital Appointment & Patient Admin API",
+    "_postman_id": "8e4b7d20-1a2b-4c3d-9e4f-100000000001",
+    "description": "End-to-end Postman collection verifying CRUD, scheduling, rescheduling, cancellation, and rejected conflict operations (409/400/404) for the Hospital Appointment and Patient Administration System.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "deptId", "value": "1" },
+    { "key": "doctorId", "value": "1" },
+    { "key": "patientId", "value": "1" },
+    { "key": "slotId1", "value": "2" },
+    { "key": "slotId2", "value": "3" },
+    { "key": "appointmentId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Departments CRUD",
+      "item": [
+        {
+          "name": "GET All Departments",
+          "request": { "method": "GET", "url": "{{baseUrl}}/departments" }
+        },
+        {
+          "name": "POST Create Department",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentName\": \"Dermatology\",\n  \"departmentCode\": \"DEPT-DERM\",\n  \"location\": \"Block C, 1st Floor\",\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/departments"
+          }
+        },
+        {
+          "name": "POST Duplicate Department (Expected 409 Conflict)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentName\": \"General Medicine\",\n  \"departmentCode\": \"DEPT-GEN\",\n  \"location\": \"Block A\",\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/departments"
+          }
+        },
+        {
+          "name": "PUT Update Department",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentName\": \"General Medicine\",\n  \"departmentCode\": \"DEPT-GEN\",\n  \"location\": \"Block A, Ground Floor - Wing 1\",\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/departments/{{deptId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Doctors CRUD",
+      "item": [
+        {
+          "name": "GET All Doctors",
+          "request": { "method": "GET", "url": "{{baseUrl}}/doctors" }
+        },
+        {
+          "name": "POST Create Doctor",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorCode\": \"DOC-109\",\n  \"fullName\": \"Dr. Kavya Menon\",\n  \"qualification\": \"MBBS, MD\",\n  \"phone\": \"9845099887\",\n  \"email\": \"kavya.menon@clinicadmin.local\",\n  \"departmentId\": 1,\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/doctors"
+          }
+        },
+        {
+          "name": "DELETE Doctor with History (Expected Deactivation)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/doctors/1" }
+        }
+      ]
+    },
+    {
+      "name": "3. Patients CRUD",
+      "item": [
+        {
+          "name": "GET All Patients",
+          "request": { "method": "GET", "url": "{{baseUrl}}/patients" }
+        },
+        {
+          "name": "POST Register Patient",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientCode\": \"PAT-1009\",\n  \"fullName\": \"Neha Joshi\",\n  \"dateOfBirth\": \"1992-07-15\",\n  \"gender\": \"FEMALE\",\n  \"phone\": \"9900887766\",\n  \"email\": \"neha.joshi@example.com\",\n  \"address\": \"22 Whitefield, Bengaluru\",\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/patients"
+          }
+        },
+        {
+          "name": "POST Invalid Patient (Expected 400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientCode\": \"\",\n  \"fullName\": \"A\",\n  \"dateOfBirth\": \"2099-01-01\",\n  \"gender\": \"INVALID\",\n  \"phone\": \"12\",\n  \"address\": \"x\"\n}"
+            },
+            "url": "{{baseUrl}}/patients"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Availability Slots CRUD",
+      "item": [
+        {
+          "name": "GET All Slots",
+          "request": { "method": "GET", "url": "{{baseUrl}}/availability-slots" }
+        },
+        {
+          "name": "POST Create Slot",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": 1,\n  \"slotDate\": \"2026-12-01\",\n  \"startTime\": \"14:00:00\",\n  \"endTime\": \"14:30:00\",\n  \"slotStatus\": \"AVAILABLE\"\n}"
+            },
+            "url": "{{baseUrl}}/availability-slots"
+          }
+        },
+        {
+          "name": "POST Overlapping Slot (Expected 409 Conflict)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": 1,\n  \"slotDate\": \"2026-12-01\",\n  \"startTime\": \"14:15:00\",\n  \"endTime\": \"14:45:00\",\n  \"slotStatus\": \"AVAILABLE\"\n}"
+            },
+            "url": "{{baseUrl}}/availability-slots"
+          }
+        },
+        {
+          "name": "POST Invalid Time Order (Expected 400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": 1,\n  \"slotDate\": \"2026-12-01\",\n  \"startTime\": \"16:00:00\",\n  \"endTime\": \"15:30:00\"\n}"
+            },
+            "url": "{{baseUrl}}/availability-slots"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Appointments & Conflict Checks",
+      "item": [
+        {
+          "name": "GET Dashboard Summary",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/summary" }
+        },
+        {
+          "name": "GET All Appointments",
+          "request": { "method": "GET", "url": "{{baseUrl}}/appointments" }
+        },
+        {
+          "name": "POST Book Appointment (Success 201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": {{patientId}},\n  \"doctorId\": {{doctorId}},\n  \"slotId\": {{slotId1}},\n  \"reasonForVisit\": \"Outpatient consultation scheduling\"\n}"
+            },
+            "url": "{{baseUrl}}/appointments"
+          }
+        },
+        {
+          "name": "POST Double-Book Same Slot (Expected 409 Conflict)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 2,\n  \"doctorId\": {{doctorId}},\n  \"slotId\": {{slotId1}},\n  \"reasonForVisit\": \"Conflicting booking attempt\"\n}"
+            },
+            "url": "{{baseUrl}}/appointments"
+          }
+        },
+        {
+          "name": "PUT Reschedule Appointment (Releases Old Slot & Books New)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newSlotId\": {{slotId2}},\n  \"reasonForVisit\": \"Rescheduled per patient request\"\n}"
+            },
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/reschedule"
+          }
+        },
+        {
+          "name": "PUT Cancel Appointment (Releases Slot)",
+          "request": { "method": "PUT", "url": "{{baseUrl}}/appointments/{{appointmentId}}/cancel" }
+        }
+      ]
+    }
+  ]
+}

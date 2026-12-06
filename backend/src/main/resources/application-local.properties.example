@@ -1,0 +1,4 @@
+# Copy to application-local.properties (gitignored) and run with --spring.profiles.active=local
+# Or set environment variables: DB_USERNAME and DB_PASSWORD
+spring.datasource.username=root
+spring.datasource.password=your_mysql_password_here
