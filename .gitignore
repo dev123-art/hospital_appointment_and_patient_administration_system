@@ -63,6 +63,7 @@ yarn-error.log*
 Thumbs.db
 desktop.ini
 ~$*
+*.docx
 *.log
 *.tmp
 *.bak
